@@ -49,7 +49,7 @@ pipeline {
             steps {
                 sh '''
                 docker build -t my-k8s-app:${BUILD_NUMBER} .
-                docker tag my-k8s-app:${BUILD_NUMBER} akshayareddy23/my-k8s-app:${BUILD_NUMBER}
+                docker tag my-k8s-app:${BUILD_NUMBER} sathvik-dande/my-k8s-app:${BUILD_NUMBER}
                 '''
             }
         }
@@ -63,7 +63,7 @@ pipeline {
                 )]) {
                     sh '''
                     echo "$DOCKER_PASS" | docker login -u "$DOCKER_USER" --password-stdin
-                    docker push akshayareddy23/my-k8s-app:${BUILD_NUMBER}
+                    docker push sathvik-dande/my-k8s-app:${BUILD_NUMBER}
                     '''
                 }
             }
@@ -77,7 +77,7 @@ pipeline {
                 docker rm my-app || true
 
                 # Run new container
-                docker run -d -p 3001:3000 --name my-app akshayareddy23/my-k8s-app:9
+                docker run -d -p 3001:3000 --name my-app sathvik-dande/my-k8s-app:9
                 '''
             }
         }
