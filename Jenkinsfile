@@ -1,41 +1,9 @@
-// pipeline {
-//     agent any
-
-//     stages {
-
-//         stage('Install Dependencies') {
-//             steps {
-//                 sh 'npm install'
-//             }
-//         }
-
-//         stage('Build Docker Image') {
-//             steps {
-//                 sh '''
-//                 docker build -t my-k8s-app:${BUILD_NUMBER} .
-//                 docker tag my-k8s-app:${BUILD_NUMBER} akshayareddy23/my-k8s-app:${BUILD_NUMBER}
-//                 '''
-//             }
-//         }
-
-//         stage('Push Docker Image') {
-//             steps {
-//                 withCredentials([usernamePassword(
-//                     credentialsId: 'dockerhub-creds',
-//                     usernameVariable: 'DOCKER_USER',
-//                     passwordVariable: 'DOCKER_PASS'
-//                 )]) {
-//                     sh '''
-//                     echo "$DOCKER_PASS" | docker login -u "$DOCKER_USER" --password-stdin
-//                     docker push akshayareddy23/my-k8s-app:${BUILD_NUMBER}
-//                     '''
-//                 }
-//             }
-//         }
-//     }
-// }
 pipeline {
     agent any
+
+    environment {
+        DOCKER_IMAGE = "sathvikdandey/my-k8s-app"
+    }
 
     stages {
 
@@ -49,7 +17,7 @@ pipeline {
             steps {
                 sh '''
                 docker build -t my-k8s-app:${BUILD_NUMBER} .
-                docker tag my-k8s-app:${BUILD_NUMBER} sathvik-dande/my-k8s-app:${BUILD_NUMBER}
+                docker tag my-k8s-app:${BUILD_NUMBER} $DOCKER_IMAGE:${BUILD_NUMBER}
                 '''
             }
         }
@@ -63,7 +31,7 @@ pipeline {
                 )]) {
                     sh '''
                     echo "$DOCKER_PASS" | docker login -u "$DOCKER_USER" --password-stdin
-                    docker push sathvik-dande/my-k8s-app:${BUILD_NUMBER}
+                    docker push $DOCKER_IMAGE:${BUILD_NUMBER}
                     '''
                 }
             }
@@ -76,8 +44,8 @@ pipeline {
                 docker stop my-app || true
                 docker rm my-app || true
 
-                # Run new container
-                docker run -d -p 3001:3000 --name my-app sathvik-dande/my-k8s-app:9
+                # Run new container (use latest build)
+                docker run -d -p 3001:3000 --name my-app $DOCKER_IMAGE:${BUILD_NUMBER}
                 '''
             }
         }
